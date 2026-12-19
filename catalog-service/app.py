@@ -46,9 +46,9 @@ def metrics():
 
 @app.route("/products")
 def products():
-    # Small CPU work so HPA can see load during the demo.
+    # Extra CPU work so HPA can see load during the demo.
     total = 0
-    for i in range(8000):
+    for i in range(350000):
         total += i % 7
     items = db.list_products()
     return jsonify({"products": items, "checksum": total})

@@ -21,7 +21,7 @@ pipeline {
                 checkout scm
                 script {
                     env.GIT_COMMIT_SHORT = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
-                    env.GIT_BRANCH_NAME = sh(script: 'git rev-parse --abbrev-ref HEAD', returnStdout: true).trim()
+                    env.GIT_BRANCH_NAME = (env.GIT_BRANCH ?: env.BRANCH_NAME ?: 'main').replace('origin/', '')
                     env.GIT_REPO_URL = sh(script: 'git config --get remote.origin.url', returnStdout: true).trim()
                 }
                 echo "Repository : ${env.GIT_REPO_URL}"
@@ -68,6 +68,7 @@ pipeline {
                     pip install -r catalog-service/requirements.txt
                     pip install -r order-service/requirements.txt
                     mkdir -p reports
+                    chmod 777 reports
                     pytest user-service/tests --junitxml=reports/user-service-tests.xml
                     pytest catalog-service/tests --junitxml=reports/catalog-service-tests.xml
                     pytest order-service/tests --junitxml=reports/order-service-tests.xml
@@ -116,9 +117,11 @@ pipeline {
                     done
                     python3 -m pip install --user -r tests/selenium/requirements.txt
                     mkdir -p screenshots reports
+                    chmod 777 screenshots reports || true
                     export PATH="$PATH:/var/lib/jenkins/.local/bin"
-                    export CHROME_BIN=/usr/bin/chromium-browser
-                    BASE_URL=http://localhost:8081 SCREENSHOT_DIR=screenshots python3 -m pytest tests/selenium --junitxml=reports/selenium-tests.xml
+                    unset CHROME_BIN || true
+                    BASE_URL=http://localhost:8081 SCREENSHOT_DIR=screenshots python3 -m pytest tests/selenium --junitxml=/tmp/selenium-tests.xml
+                    cp /tmp/selenium-tests.xml reports/selenium-tests.xml
                 '''
             }
             post {
@@ -163,15 +166,33 @@ pipeline {
                     kubectl create configmap grafana-dashboards --from-file=campusmart.json=monitoring/grafana-dashboard.json -n monitoring --dry-run=client -o yaml | kubectl apply -f -
                     kubectl rollout status deployment/prometheus -n monitoring --timeout=180s
                     kubectl rollout status deployment/grafana -n monitoring --timeout=180s
+                    kubectl rollout status deployment/kube-state-metrics -n monitoring --timeout=180s
                     kubectl get pods -n monitoring
                 '''
             }
         }
 
+        stage('Scaling and Recovery') {
+            steps {
+                sh '''
+                    python3 -m venv /tmp/campusmart-locust
+                    /tmp/campusmart-locust/bin/pip install locust
+                    export PATH="/tmp/campusmart-locust/bin:$PATH"
+                    chmod +x scripts/k8s-demo.sh
+                    bash scripts/k8s-demo.sh
+                '''
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'reports/*', allowEmptyArchive: true
+                }
+            }
+        }
+
         stage('Cleanup') {
             steps {
-                echo "Waiting 3 minutes so the application and monitoring can be checked..."
-                sleep time: 3, unit: 'MINUTES'
+                echo "Waiting 12 minutes so the application and monitoring can be checked..."
+                sleep time: 12, unit: 'MINUTES'
                 sh '''
                     docker compose down -v || true
                     docker ps -aq --filter "name=campusmart" | xargs -r docker rm -f

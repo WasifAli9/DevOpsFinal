@@ -39,8 +39,19 @@
     },
     {
       "type": "timeseries",
-      "title": "Container restarts",
+      "title": "Available replicas",
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "targets": [
+        {
+          "expr": "kube_deployment_status_replicas_available{namespace=\"campusmart\"}",
+          "legendFormat": "{{deployment}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Container restarts",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
       "targets": [
         {
           "expr": "sum(kube_pod_container_status_restarts_total{namespace=\"campusmart\"}) by (pod)",
@@ -51,7 +62,7 @@
     {
       "type": "timeseries",
       "title": "Catalog request rate",
-      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
       "targets": [
         {
           "expr": "sum(rate(catalog_service_requests_total[2m]))",
@@ -62,7 +73,7 @@
     {
       "type": "timeseries",
       "title": "Catalog response time",
-      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 24},
       "targets": [
         {
           "expr": "histogram_quantile(0.95, sum(rate(catalog_service_request_latency_seconds_bucket[2m])) by (le))",

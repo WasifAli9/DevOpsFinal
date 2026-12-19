@@ -17,7 +17,7 @@ def driver():
     os.makedirs(SCREENSHOT_DIR, exist_ok=True)
     options = Options()
     chrome_bin = os.getenv("CHROME_BIN")
-    if chrome_bin:
+    if chrome_bin and os.path.exists(chrome_bin) and "chromium-browser" not in chrome_bin:
         options.binary_location = chrome_bin
     options.add_argument("--headless=new")
     options.add_argument("--no-sandbox")
