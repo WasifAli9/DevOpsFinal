@@ -8,6 +8,7 @@ spec:
   accessModes:
     - ReadWriteOnce
   persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual
   hostPath:
     path: /mnt/data/campusmart-postgres
     type: DirectoryOrCreate
@@ -20,6 +21,8 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
+  storageClassName: manual
+  volumeName: postgres-pv
   resources:
     requests:
       storage: 1Gi

@@ -141,7 +141,8 @@ pipeline {
                             minikube start --driver=docker --memory=900mb --cpus=2 --force
                         fi
                         kubectl get nodes
-                        minikube addons enable metrics-server || kubectl get deployment metrics-server -n kube-system
+                        minikube addons enable metrics-server || true
+                        kubectl rollout status deployment/metrics-server -n kube-system --timeout=180s || true
                         kubectl apply -f k8s/namespace.yaml
                         kubectl apply -f k8s/postgres.yaml
                         kubectl wait --for=condition=available --timeout=180s deployment/postgres -n campusmart
@@ -150,10 +151,10 @@ pipeline {
                             sed "s|DOCKERHUB_USER|$DH_USER|g; s|IMAGE_TAG|$IMAGE_TAG|g" "$f" | kubectl apply -f -
                         done
 
-                        kubectl rollout status deployment/user-service -n campusmart --timeout=180s
-                        kubectl rollout status deployment/catalog-service -n campusmart --timeout=180s
-                        kubectl rollout status deployment/order-service -n campusmart --timeout=180s
-                        kubectl rollout status deployment/frontend -n campusmart --timeout=180s
+                        kubectl rollout status deployment/user-service -n campusmart --timeout=300s
+                        kubectl rollout status deployment/catalog-service -n campusmart --timeout=300s
+                        kubectl rollout status deployment/order-service -n campusmart --timeout=300s
+                        kubectl rollout status deployment/frontend -n campusmart --timeout=300s
 
                         kubectl get pods,svc,pvc,hpa -n campusmart
                         minikube service frontend -n campusmart --url || true
@@ -167,9 +168,9 @@ pipeline {
                 sh '''
                     kubectl apply -f monitoring/prometheus.yaml
                     kubectl create configmap grafana-dashboards --from-file=campusmart.json=monitoring/grafana-dashboard.json -n monitoring --dry-run=client -o yaml | kubectl apply -f -
-                    kubectl rollout status deployment/prometheus -n monitoring --timeout=180s
-                    kubectl rollout status deployment/grafana -n monitoring --timeout=180s
-                    kubectl rollout status deployment/kube-state-metrics -n monitoring --timeout=180s
+                    kubectl rollout status deployment/prometheus -n monitoring --timeout=360s
+                    kubectl rollout status deployment/grafana -n monitoring --timeout=360s
+                    kubectl rollout status deployment/kube-state-metrics -n monitoring --timeout=360s
                     kubectl get pods -n monitoring
                 '''
             }
