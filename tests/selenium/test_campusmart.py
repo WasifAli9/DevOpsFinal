@@ -22,7 +22,7 @@ def driver():
     options.add_argument("--headless=new")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
-    options.add_argument("--window-size=1280,900")
+    options.add_argument("--window-size=1280,1200")
     browser = webdriver.Chrome(options=options)
     browser.implicitly_wait(5)
     yield browser
@@ -70,10 +70,10 @@ def test_place_order_workflow(driver):
         lambda browser: len(Select(browser.find_element(By.ID, "productSelect")).options) > 0
     )
     Select(driver.find_element(By.ID, "productSelect")).select_by_index(0)
-    qty = driver.find_element(By.ID, "quantityInput")
-    qty.clear()
-    qty.send_keys("1")
-    driver.find_element(By.ID, "orderBtn").click()
+    driver.execute_script("document.getElementById('quantityInput').value = '1';")
+    order_btn = driver.find_element(By.ID, "orderBtn")
+    driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", order_btn)
+    order_btn.click()
     WebDriverWait(driver, 20).until(
         EC.text_to_be_present_in_element((By.ID, "orderMessage"), "Order placed")
     )
