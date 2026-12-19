@@ -1,0 +1,80 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: campusmart-postgres
+    environment:
+      POSTGRES_DB: campusmart
+      POSTGRES_USER: campus
+      POSTGRES_PASSWORD: campus123
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U campus -d campusmart"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - campusmart_pg:/var/lib/postgresql/data
+
+  user-service:
+    build: ./user-service
+    container_name: campusmart-user
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: campusmart
+      DB_USER: campus
+      DB_PASSWORD: campus123
+      PORT: 5001
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "5001:5001"
+
+  catalog-service:
+    build: ./catalog-service
+    container_name: campusmart-catalog
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: campusmart
+      DB_USER: campus
+      DB_PASSWORD: campus123
+      PORT: 5002
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "5002:5002"
+
+  order-service:
+    build: ./order-service
+    container_name: campusmart-order
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: campusmart
+      DB_USER: campus
+      DB_PASSWORD: campus123
+      USER_SERVICE_URL: http://user-service:5001
+      CATALOG_SERVICE_URL: http://catalog-service:5002
+      PORT: 5003
+    depends_on:
+      - user-service
+      - catalog-service
+    ports:
+      - "5003:5003"
+
+  frontend:
+    build: ./frontend
+    container_name: campusmart-frontend
+    depends_on:
+      - user-service
+      - catalog-service
+      - order-service
+    ports:
+      - "8081:80"
+
+volumes:
+  campusmart_pg:

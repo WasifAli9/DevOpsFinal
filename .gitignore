@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.env
+*.log
+screenshots/tmp/
+report/*.aux
+.idea/
+.vscode/
+node_modules/
+selenium-report/
+loadtest/results/
+*.pem
+credentials.txt

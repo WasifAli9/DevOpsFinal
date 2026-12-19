@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusMart</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>CampusMart</h1>
+    <p>Campus store for students</p>
+    <div id="userBox" class="hidden">
+      <span id="welcomeText"></span>
+      <button id="logoutBtn" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="authSection" class="card">
+      <h2>Login</h2>
+      <form id="loginForm">
+        <label>Username</label>
+        <input id="loginUsername" type="text" value="student" />
+        <label>Password</label>
+        <input id="loginPassword" type="password" value="student123" />
+        <button id="loginBtn" type="submit">Login</button>
+      </form>
+      <p id="loginMessage" class="message"></p>
+
+      <h2>New student? Register</h2>
+      <form id="registerForm">
+        <label>Full name</label>
+        <input id="registerName" type="text" />
+        <label>Username</label>
+        <input id="registerUsername" type="text" />
+        <label>Password</label>
+        <input id="registerPassword" type="password" />
+        <button id="registerBtn" type="submit">Register</button>
+      </form>
+      <p id="registerMessage" class="message"></p>
+    </section>
+
+    <section id="shopSection" class="hidden">
+      <div class="card">
+        <h2>Products</h2>
+        <div id="productList" class="product-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>Place order</h2>
+        <label>Product</label>
+        <select id="productSelect"></select>
+        <label>Quantity</label>
+        <input id="quantityInput" type="number" min="1" value="1" />
+        <button id="orderBtn" type="button">Place Order</button>
+        <p id="orderMessage" class="message"></p>
+      </div>
+
+      <div class="card">
+        <h2>My orders</h2>
+        <ul id="orderList"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
