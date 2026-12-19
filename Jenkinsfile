@@ -132,7 +132,7 @@ pipeline {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS')]) {
                     sh '''
-                        minikube status || minikube start --driver=docker --memory=1100 --cpus=2
+                        minikube status || minikube start --driver=docker --memory=900mb --cpus=2 --force
                         minikube addons enable metrics-server
                         kubectl apply -f k8s/namespace.yaml
                         kubectl apply -f k8s/postgres.yaml
