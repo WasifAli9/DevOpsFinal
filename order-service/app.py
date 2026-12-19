@@ -49,7 +49,7 @@ def metrics():
 
 
 def fetch_user(user_id):
-    response = requests.get(f"{USER_SERVICE_URL}/users/{user_id}", timeout=5)
+    response = requests.get(f"{USER_SERVICE_URL}/users/{user_id}", timeout=15)
     if response.status_code != 200:
         return None
     return response.json()
@@ -59,7 +59,7 @@ def reserve_product(product_id, quantity):
     response = requests.post(
         f"{CATALOG_SERVICE_URL}/products/{product_id}/reserve",
         json={"quantity": quantity},
-        timeout=5,
+        timeout=15,
     )
     return response
 
@@ -141,4 +141,4 @@ def create_app():
 
 if __name__ == "__main__":
     db.init_db()
-    app.run(host="0.0.0.0", port=int(os.getenv("PORT", "5003")))
+    app.run(host="0.0.0.0", port=int(os.getenv("PORT", "5003")), threaded=True)

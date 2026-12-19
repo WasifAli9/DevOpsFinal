@@ -61,20 +61,27 @@ def test_login_and_view_products(driver):
 
 def test_place_order_workflow(driver):
     driver.get(BASE_URL)
+    driver.find_element(By.ID, "loginUsername").clear()
+    driver.find_element(By.ID, "loginUsername").send_keys("student")
+    driver.find_element(By.ID, "loginPassword").clear()
+    driver.find_element(By.ID, "loginPassword").send_keys("student123")
     driver.find_element(By.ID, "loginBtn").click()
-    WebDriverWait(driver, 10).until(
-        EC.visibility_of_element_located((By.ID, "productSelect"))
+    WebDriverWait(driver, 20).until(
+        lambda browser: len(Select(browser.find_element(By.ID, "productSelect")).options) > 0
     )
     Select(driver.find_element(By.ID, "productSelect")).select_by_index(0)
     qty = driver.find_element(By.ID, "quantityInput")
     qty.clear()
     qty.send_keys("1")
     driver.find_element(By.ID, "orderBtn").click()
-    WebDriverWait(driver, 10).until(
+    WebDriverWait(driver, 20).until(
         EC.text_to_be_present_in_element((By.ID, "orderMessage"), "Order placed")
     )
     message = driver.find_element(By.ID, "orderMessage").text
     assert "Order placed" in message
+    WebDriverWait(driver, 10).until(
+        lambda browser: len(browser.find_elements(By.CSS_SELECTOR, "#orderList li")) >= 1
+    )
     orders = driver.find_elements(By.CSS_SELECTOR, "#orderList li")
     assert len(orders) >= 1
 
