@@ -16,6 +16,9 @@ SCREENSHOT_DIR = os.getenv("SCREENSHOT_DIR", "screenshots")
 def driver():
     os.makedirs(SCREENSHOT_DIR, exist_ok=True)
     options = Options()
+    chrome_bin = os.getenv("CHROME_BIN")
+    if chrome_bin:
+        options.binary_location = chrome_bin
     options.add_argument("--headless=new")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")

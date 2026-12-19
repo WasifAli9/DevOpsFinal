@@ -116,7 +116,9 @@ pipeline {
                     done
                     python3 -m pip install --user -r tests/selenium/requirements.txt
                     mkdir -p screenshots reports
-                    BASE_URL=http://localhost:8081 SCREENSHOT_DIR=screenshots pytest tests/selenium --junitxml=reports/selenium-tests.xml
+                    export PATH="$PATH:/var/lib/jenkins/.local/bin"
+                    export CHROME_BIN=/usr/bin/chromium-browser
+                    BASE_URL=http://localhost:8081 SCREENSHOT_DIR=screenshots python3 -m pytest tests/selenium --junitxml=reports/selenium-tests.xml
                 '''
             }
             post {
