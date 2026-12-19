@@ -137,8 +137,11 @@ pipeline {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS')]) {
                     sh '''
-                        minikube status || minikube start --driver=docker --memory=900mb --cpus=2 --force
-                        minikube addons enable metrics-server
+                        if ! kubectl get nodes | grep -q Ready; then
+                            minikube start --driver=docker --memory=900mb --cpus=2 --force
+                        fi
+                        kubectl get nodes
+                        minikube addons enable metrics-server || kubectl get deployment metrics-server -n kube-system
                         kubectl apply -f k8s/namespace.yaml
                         kubectl apply -f k8s/postgres.yaml
                         kubectl wait --for=condition=available --timeout=180s deployment/postgres -n campusmart
