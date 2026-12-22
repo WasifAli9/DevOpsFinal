@@ -193,18 +193,10 @@ pipeline {
             }
         }
 
-        stage('Cleanup') {
+        stage('Keep Running') {
             steps {
-                echo "Waiting 12 minutes so the application and monitoring can be checked..."
-                sleep time: 12, unit: 'MINUTES'
-                sh '''
-                    docker compose down -v || true
-                    docker ps -aq --filter "name=campusmart" | xargs -r docker rm -f
-                    docker images --format "{{.Repository}}:{{.Tag}}" | grep campusmart | xargs -r docker rmi -f || true
-                    kubectl delete namespace campusmart --ignore-not-found=true
-                    kubectl delete namespace monitoring --ignore-not-found=true
-                    kubectl delete pv postgres-pv --ignore-not-found=true
-                '''
+                echo "Leaving CampusMart, Prometheus, and Grafana running."
+                sh 'docker compose down -v || true'
             }
         }
     }
